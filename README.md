@@ -64,6 +64,31 @@ Publishing to GHCR is configured to run only after successful validation on push
 - Linux automation: Completed
 - Containerisation: Completed
 - CI pipeline: Implemented and successfully tested
-- Nomad orchestration: Pending
+- Nomad and Consul orchestration: Completed
 - Loki and Grafana monitoring: Pending
 
+### Nomad and Consul Orchestration
+
+- Installed and configured Nomad and Consul in development mode.
+- Deployed the NGINX application using a Nomad service job.
+- Used the published GHCR image identified by its Git commit SHA.
+- Configured one NGINX allocation with 100 MHz CPU and 64 MB memory.
+- Configured dynamic port mapping from container port 8080.
+- Registered the application with Consul.
+- Configured an HTTP health check on `/healthz`, running every 10 seconds with a 2-second timeout.
+
+#### Deployment Verification
+
+| Check | Observed result |
+|---|---|
+| Nomad job | `nginx-assessment` |
+| Deployment status | Successful |
+| Allocation status | Running |
+| Deployment health | Healthy |
+| Allocation restarts | 0 |
+| Homepage response | HTTP 200 |
+| Health endpoint | HTTP 200 |
+| Consul service registration | Successful |
+| Consul HTTP health check | Passing |
+
+The application was accessible through the Nomad-assigned dynamic port during testing. The observed allocation port was `28678`.
