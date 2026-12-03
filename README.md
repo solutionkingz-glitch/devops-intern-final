@@ -1,7 +1,8 @@
-
 # DevOps Intern Final Assessment
 
-An end-to-end DevOps project demonstrating source control, Linux automation, containerisation, continuous integration, orchestration, and log aggregation.
+[![CI](https://github.com/solutionkingz-glitch/devops-intern-final/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/solutionkingz-glitch/devops-intern-final/actions/workflows/ci.yml)
+
+An end-to-end DevOps project demonstrating source control, Linux automation, containerisation, continuous integration, orchestration, and centralised log monitoring.
 
 ## Technologies
 
@@ -19,6 +20,79 @@ An end-to-end DevOps project demonstrating source control, Linux automation, con
 ## Project Architecture
 
 GitHub → GitHub Actions → GHCR → Nomad and Consul → NGINX → Promtail → Loki → Grafana
+
+## Quick Start
+
+### Prerequisites
+
+- Git
+- Docker Engine or Docker Desktop
+- Docker Compose (included with current Docker Desktop installations)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/solutionkingz-glitch/devops-intern-final.git
+cd devops-intern-final
+```
+
+### 2. Build the application image
+
+```bash
+docker build -t devops-intern-final:quickstart --build-arg BUILD_SHA=local-build -f app/Dockerfile .
+```
+
+### 3. Run the application
+
+```bash
+docker run -d --name quickstart-nginx -p 8080:8080 devops-intern-final:quickstart
+```
+
+### 4. Verify the application
+
+Open:
+
+`http://localhost:8080`
+
+Check the health endpoint:
+
+```bash
+curl -i http://localhost:8080/healthz
+```
+
+Expected response: `HTTP 200 OK` and `healthy`.
+
+### 5. Start the monitoring stack
+
+```bash
+docker compose -f monitoring/docker-compose.yaml up -d
+```
+
+Access Grafana at:
+
+`http://localhost:3000`
+
+Loki is available at:
+
+`http://localhost:3100`
+
+Configure Grafana with Loki as a data source using:
+
+`http://loki:3100`
+
+For detailed monitoring configuration and LogQL examples, see [`monitoring/loki_setup.md`](monitoring/loki_setup.md).
+
+### 6. Clean up the Quick Start application
+
+```bash
+docker rm -f quickstart-nginx
+```
+
+To stop the monitoring stack:
+
+```bash
+docker compose -f monitoring/docker-compose.yaml down
+```
 
 ## Implemented Components
 
@@ -47,7 +121,7 @@ GitHub → GitHub Actions → GHCR → Nomad and Consul → NGINX → Promtail �
 
 ### Continuous Integration
 
-GitHub Actions currently performs:
+GitHub Actions performs:
 
 1. ShellCheck validation.
 2. Hadolint Dockerfile validation.
@@ -58,14 +132,6 @@ GitHub Actions currently performs:
 The CI workflow runs on pushes to `main` and `feature/**`, and pull requests targeting `main`.
 
 Publishing to GHCR is configured to run only after successful validation on pushes to `main`.
-
-## Project Status
-
-- Linux automation: Completed
-- Containerisation: Completed
-- CI pipeline: Implemented and successfully tested
-- Nomad and Consul orchestration: Completed
-- Loki and Grafana monitoring: Pending
 
 ### Nomad and Consul Orchestration
 
@@ -91,4 +157,40 @@ Publishing to GHCR is configured to run only after successful validation on push
 | Consul service registration | Successful |
 | Consul HTTP health check | Passing |
 
-The application was accessible through the Nomad-assigned dynamic port during testing. The observed allocation port was `28678`.
+### Centralised Logging and Monitoring
+
+- Loki 3.5.0 for log aggregation and storage.
+- Promtail 3.5.0 for Docker container log collection.
+- Grafana 12.1.0 for log visualisation and querying.
+- Docker Compose for managing the monitoring services.
+- LogQL queries for filtering NGINX access logs.
+
+#### Monitoring Verification
+
+| Check | Observed result |
+|---|---|
+| Loki availability | Successful |
+| Promtail startup | Successful |
+| Docker container discovery | Successful |
+| Grafana-Loki connection | Successful |
+| Homepage request | HTTP 200 |
+| Missing-page request | HTTP 404 |
+| Log ingestion | Successful |
+| LogQL filtering | Successful |
+
+## Project Status
+
+- Git and GitHub workflow: Completed
+- Linux automation: Completed
+- Docker containerisation: Completed
+- GitHub Actions CI/CD: Completed
+- Nomad and Consul orchestration: Completed
+- Loki, Promtail and Grafana monitoring: Completed
+
+## Version Tag
+
+Version: `v1.0.0`
+
+Repository: https://github.com/solutionkingz-glitch/devops-intern-final
+
+Tag: https://github.com/solutionkingz-glitch/devops-intern-final/tree/v1.0.0
